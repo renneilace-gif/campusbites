@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBites — Vendor Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .menu-item-card {
+      overflow: hidden;
+    }
+
+    .menu-item-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 16px 0;
+    }
+
+    .menu-item-emoji {
+      font-size: 2.2rem;
+    }
+
+    .menu-item-body {
+      padding: 0 16px 16px;
+    }
+
+    .menu-item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .forecast-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .forecast-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .forecast-label {
+      width: 90px;
+      font-size: .82rem;
+      color: var(--text-secondary);
+    }
+
+    .forecast-track {
+      flex: 1;
+      height: 32px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .forecast-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .forecast-val {
+      width: 50px;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .zone-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .zone-toggle-card {
+      padding: 18px;
+    }
+
+    .zone-toggle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .order-live-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .order-live-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-live-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 107, 53, .15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon" style="background:transparent; box-shadow:none;">
+          <img src="assets/img/uv_logo.jpg" alt="UV Logo" style="width:100%; height:100%; object-fit:contain;">
+        </div>
+        <div>
+          <div class="logo-text">Campus<span>Bites</span></div>
+          <div class="badge badge-teal"
+            style="font-size:0.6rem; padding:2px 6px; margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;">
+            Vendor Server</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Vendor</div>
+        <button class="nav-item active" onclick="showVendorSection('overview')"><span class="icon"><svg
+              xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg></span><span>Overview</span></button>
+        <button class="nav-item" onclick="showVendorSection('orders')"><span class="icon"><svg
+              xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg></span><span>Live Orders</span><span class="nav-badge" id="liveOrderBadge">3</span></button>
+        <button class="nav-item" onclick="showVendorSection('menu')"><span class="icon"><svg
+              xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+              <path d="M7 2v20" />
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7" />
+            </svg></span><span>My Menu</span></button>
+        <button class="nav-item" onclick="showVendorSection('forecast')"><span class="icon"><svg
+              xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+              <polyline points="17 6 23 6 23 12" />
+            </svg></span><span>Forecast</span></button>
+        <div class="nav-section-title">Management</div>
+        <button class="nav-item" onclick="showVendorSection('zones')"><span class="icon"><svg
+              xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg></span><span>Zone &amp; Hours</span></button>
+        <button class="nav-item" onclick="showVendorSection('earnings')"><span class="icon"><svg
+              xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23" />
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg></span><span>Earnings</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="signOut()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="page-content">
+      <div class="topbar">
+        <div>
+          <h2 id="vendorSectionTitle">Your Dashboard 📊</h2>
+          <p style="margin:0;font-size:.85rem;color:var(--text-muted);" id="vendorSectionSub">Welcome back, manage your
+            campus orders</p>
+        </div>
+        <div class="topbar-right">
+          <!-- Shop Open/Close Toggle -->
+          <div class="toggle-wrap">
+            <label class="toggle-switch">
+              <input type="checkbox" id="shopToggle" checked onchange="toggleShop(this)">
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="shopStatusLabel" style="font-size:.9rem;font-weight:600;color:var(--green);">Shop Open</span>
+          </div>
+          <div class="avatar" id="vendorAvatar" onclick="showVendorSection('profile')" style="cursor:pointer;">V</div>
+        </div>
+      </div>
+
+      <!-- ── OVERVIEW ── -->
+      <section id="vendor-overview">
+        <div class="stats-grid">
+          <div class="glass stat-card">
+            <div class="stat-icon orange"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path
+                  d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value" id="v-orders">0</div>
+              <div class="label">Today's Orders</div>
+              <div class="change up">↑ vs yesterday</div>
+            </div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-icon green"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23" />
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value" id="v-revenue">₱0</div>
+              <div class="label">Revenue Today</div>
+            </div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-icon purple"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value" id="v-rating">4.7</div>
+              <div class="label">Avg Rating</div>
+            </div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-icon teal"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value">12 min</div>
+              <div class="label">Avg Prep Time</div>
+              <div class="change up">↓ 3 min faster</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <!-- Recent Orders -->
+          <div class="glass" style="padding:20px;">
+            <div class="section-header">
+              <h2>📦 Recent Orders</h2>
+            </div>
+            <div id="vendorRecentOrders"></div>
+          </div>
+          <!-- Eco Stats -->
+          <div class="glass" style="padding:20px;">
+            <h3 style="margin-bottom:16px;">🌱 Eco Impact</h3>
+            <div class="stat-card" style="padding:0;gap:12px;margin-bottom:12px;">
+              <div class="stat-icon green">♻️</div>
+              <div class="stat-info">
+                <div class="value">48</div>
+                <div class="label">Biodegradable containers used</div>
+              </div>
+            </div>
+            <div class="stat-card" style="padding:0;gap:12px;margin-bottom:12px;">
+              <div class="stat-icon green">🥡</div>
+              <div class="stat-info">
+                <div class="value">83%</div>
+                <div class="label">Students opting no cutlery</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:6px;">
+                <span>Eco Certification Progress</span><span style="color:var(--green);">72%</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" style="width:72%;"></div>
+              </div>
+            </div>
+            <div class="badge badge-green" style="margin-top:12px;">🌿 Eco-Certified Vendor</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── LIVE ORDERS ── -->
+      <section id="vendor-orders" style="display:none;">
+        <div class="section-header">
+          <h2>📦 Live Orders</h2>
+          <div style="display:flex;gap:8px;">
+            <div class="badge badge-yellow" id="pendingCount">2 Pending</div>
+            <div class="badge badge-teal" id="preparingCount">1 Preparing</div>
+          </div>
+        </div>
+        <div class="glass" style="padding:0;overflow:hidden;" id="liveOrdersList"></div>
+      </section>
+
+      <!-- ── MENU ── -->
+      <section id="vendor-menu" style="display:none;">
+        <div class="section-header">
+          <h2>🍽️ My Menu</h2>
+          <button class="btn btn-primary btn-sm" onclick="openAddItemModal()">+ Add Item</button>
+        </div>
+        <div class="card-grid" id="vendorMenuGrid"></div>
+      </section>
+
+      <!-- ── FORECAST ── -->
+      <section id="vendor-forecast" style="display:none;">
+        <div class="glass" style="padding:24px;margin-bottom:20px;">
+          <h3 style="margin-bottom:6px;">📈 24-Hour Pre-Order Forecast</h3>
+          <p style="font-size:.85rem;margin-bottom:20px;">Based on active mess subscriptions and pre-orders — reduce
+            waste, prep efficiently.</p>
+          <div class="forecast-bar-wrap" id="forecastChart"></div>
+        </div>
+        <div class="glass" style="padding:24px;">
+          <h3 style="margin-bottom:16px;">📅 Weekly Trend</h3>
+          <div class="forecast-bar-wrap" id="weeklyChart"></div>
+        </div>
+      </section>
+
+      <!-- ── ZONES & HOURS ── -->
+      <section id="vendor-zones" style="display:none;">
+        <div class="section-header">
+          <h2>📍 Zone Management</h2>
+        </div>
+        <p style="color:var(--text-muted);margin-bottom:20px;">Toggle your availability for each campus drop zone based
+          on foot traffic and study hours.</p>
+        <div class="zone-toggle-grid" id="zoneToggles"></div>
+      </section>
+
+      <!-- ── PROFILE ── -->
+      <section id="vendor-profile" style="display:none;">
+        <div class="glass" style="padding:32px;margin-bottom:24px;display:flex;align-items:center;gap:24px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(212,175,55,.08));border:1px solid rgba(16,185,129,.2);">
+          <div id="profileAvatarBig" style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff;font-weight:800;box-shadow:0 0 15px rgba(16,185,129,0.3);">V</div>
+          <div>
+            <h2 id="pageVendorName" style="margin-bottom:8px;font-size:2rem;">Vendor Name</h2>
+            <div style="display:flex;gap:12px;margin-bottom:12px;">
+              <span class="badge badge-teal">🍽️ Vendor Account</span>
+              <span class="badge badge-green">🟢 Active</span>
+            </div>
+            <p style="color:var(--text-muted);font-size:.9rem;margin:0;" id="pageVendorEmail">vendor@campus.edu</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── EARNINGS ── -->
+      <section id="vendor-earnings" style="display:none;">
+        <div class="stats-grid">
+          <div class="glass stat-card">
+            <div class="stat-icon green"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23" />
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value">₱8,240</div>
+              <div class="label">This Month</div>
+            </div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-icon orange"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value">₱1,440</div>
+              <div class="label">Platform Commission</div>
+            </div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-icon purple"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value">₱6,800</div>
+              <div class="label">Net Payout</div>
+            </div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-icon teal"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                <path d="M7 2v20" />
+                <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7" />
+              </svg></div>
+            <div class="stat-info">
+              <div class="value">286</div>
+              <div class="label">Meals Served</div>
+            </div>
+          </div>
+        </div>
+        <div class="glass" style="padding:24px;">
+          <h3 style="margin-bottom:16px;">Top Selling Items</h3>
+          <div id="topSellingChart" class="chart-bar-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Menu Item Modal -->
+  <div class="modal-overlay" id="addItemModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('addItemModal')">✕</button>
+      <h3 style="margin-bottom:20px;">🍽️ Add Menu Item</h3>
+      <div class="form-group"><label>Item Name</label><input class="form-control" id="newItemName"
+          placeholder="e.g. Dal Makhani" /></div>
+      <div class="form-group"><label>Category</label>
+        <select class="form-control" id="newItemCategory">
+          <option value="Main Course">Main Course</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Drinks">Drinks</option>
+          <option value="Desserts">Desserts</option>
+          <option value="Combo">Combo</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Price (₱)</label><input class="form-control" id="newItemPrice" type="number"
+          placeholder="80" /></div>
+      <div class="form-group">
+        <label>Dietary Tags</label>
+        <div class="tag-group" id="newItemTags">
+          <div class="tag" onclick="toggleTag(this)">🌱 Veg</div>
+          <div class="tag" onclick="toggleTag(this)">🍗 Non-Veg</div>
+          <div class="tag" onclick="toggleTag(this)">💪 High-Protein</div>
+          <div class="tag" onclick="toggleTag(this)">🌾 Gluten-Free</div>
+          <div class="tag" onclick="toggleTag(this)">🥦 Vegan</div>
+          <div class="tag" onclick="toggleTag(this)">🙏 Jain</div>
+        </div>
+      </div>
+      <div class="form-group"><label>Emoji Icon</label><input class="form-control" id="newItemEmoji" placeholder="🍛" />
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="addMenuItem()">Add to Menu</button>
+        <button class="btn btn-secondary" onclick="closeModal('addItemModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Menu Item Modal -->
+  <div class="modal-overlay" id="editItemModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('editItemModal')">✕</button>
+      <h3 style="margin-bottom:20px;">✏️ Edit Menu Item</h3>
+      <input type="hidden" id="editItemId" />
+      <div class="form-group"><label>Item Name</label><input class="form-control" id="editItemName" /></div>
+      <div class="form-group"><label>Category</label>
+        <select class="form-control" id="editItemCategory">
+          <option value="Main Course">Main Course</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Drinks">Drinks</option>
+          <option value="Desserts">Desserts</option>
+          <option value="Combo">Combo</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Price (₱)</label><input class="form-control" id="editItemPrice" type="number" />
+      </div>
+      <div class="form-group">
+        <label>Dietary Tags</label>
+        <div class="tag-group" id="editItemTags">
+          <div class="tag" onclick="toggleTag(this)">🌱 Veg</div>
+          <div class="tag" onclick="toggleTag(this)">🍗 Non-Veg</div>
+          <div class="tag" onclick="toggleTag(this)">💪 High-Protein</div>
+          <div class="tag" onclick="toggleTag(this)">🌾 Gluten-Free</div>
+          <div class="tag" onclick="toggleTag(this)">🥦 Vegan</div>
+          <div class="tag" onclick="toggleTag(this)">🙏 Jain</div>
+        </div>
+      </div>
+      <div class="form-group"><label>Emoji Icon</label><input class="form-control" id="editItemEmoji" /></div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="saveMenuItem()">Save Changes</button>
+        <button class="btn btn-secondary" onclick="closeModal('editItemModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/vendor.js"></script>
+</body>
+
+</html>

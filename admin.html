@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBites — Admin Panel</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-tabs { display: flex; gap: 4px; margin-bottom: 28px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-full); padding: 4px; width: fit-content; }
+    .admin-tab { padding: 9px 22px; border-radius: var(--radius-full); background: transparent; border: none; color: var(--text-secondary); font-family: var(--font); font-size: .9rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .admin-tab.active { background: var(--accent); color: #000; }
+
+    .chart-bar-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .chart-bar-row { display: flex; align-items: center; gap: 12px; }
+    .chart-bar-label { width: 100px; font-size: .82rem; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
+    .chart-bar-track { flex: 1; height: 28px; background: rgba(255,255,255,.05); border-radius: var(--radius-full); overflow: hidden; }
+    .chart-bar-fill { height: 100%; border-radius: var(--radius-full); display: flex; align-items: center; padding-left: 12px; font-size: .78rem; font-weight: 700; color: #000; transition: width .6s ease; }
+    .chart-bar-val { width: 50px; font-size: .82rem; font-weight: 700; color: var(--text-primary); }
+
+    .quick-action-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 14px; }
+    .quick-action {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; padding: 22px 16px;
+      cursor: pointer; transition: var(--transition); text-align: center;
+      background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+    }
+    .quick-action:hover { transform: translateY(-4px); background: var(--bg-card-hover); border-color: var(--accent); }
+    .quick-action .qa-icon { font-size: 2rem; }
+    .quick-action .qa-label { font-size: .85rem; font-weight: 600; color: var(--text-secondary); }
+
+    .vendor-status { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green  { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot-red    { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .dot-yellow { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon" style="background:transparent; box-shadow:none;">
+          <img src="assets/img/uv_logo.jpg" alt="UV Logo" style="width:100%; height:100%; object-fit:contain;">
+        </div>
+        <div>
+          <div class="logo-text">Campus<span>Bites</span></div>
+          <div class="badge badge-yellow" style="font-size:0.6rem; padding:2px 6px; margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;">Admin Server</div>
+        </div>
+      </div>
+      
+      <!-- Admin Profile Section -->
+      <div id="adminSidebarProfile" style="padding: 16px 20px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; gap: 12px; background: rgba(212,175,55,0.05);">
+        <div id="adminAvatar" class="avatar" style="width:38px; height:38px; font-size:0.9rem;">AD</div>
+        <div style="overflow: hidden;">
+          <div id="adminName" style="font-size:0.85rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Admin Name</div>
+          <div id="adminEmail" style="font-size:0.7rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">admin@uv.edu</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Admin</div>
+        <button class="nav-item active" onclick="showAdminSection('overview')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Overview</span></button>
+        <button class="nav-item" onclick="showAdminSection('users')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Users</span></button>
+        <button class="nav-item" onclick="showAdminSection('vendors')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg></span><span>Vendors</span></button>
+        <button class="nav-item" onclick="showAdminSection('orders')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span>All Orders</span></button>
+        <button class="nav-item" onclick="showAdminSection('revenue')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>Revenue</span></button>
+        <div class="nav-section-title">Settings</div>
+        <button class="nav-item" onclick="showAdminSection('zones')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span>Drop Zones</span></button>
+        <button class="nav-item" onclick="showAdminSection('notifications')"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span>Notifications</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="signOut()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="page-content">
+      <div class="topbar">
+        <div>
+          <h2 id="adminSectionTitle">Platform Overview <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></h2>
+          <p style="margin:0;font-size:.85rem;" id="adminSectionSub">Live stats across the entire CampusBites platform</p>
+        </div>
+        <div class="topbar-right">
+          <div class="notif-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot"></span>
+          </div>
+          <div class="avatar" id="topAdminAvatar" onclick="showAdminSection('profile')" style="cursor:pointer;">A</div>
+        </div>
+      </div>
+
+      <!-- ── OVERVIEW ── -->
+      <section id="admin-overview">
+        <div class="stats-grid">
+          <div class="glass stat-card"><div class="stat-icon orange"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div><div class="stat-info"><div class="value" id="stat-orders">0</div><div class="label">Total Orders</div><div class="change up">↑ 12% today</div></div></div>
+          <div class="glass stat-card"><div class="stat-icon purple"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="stat-info"><div class="value" id="stat-users">0</div><div class="label">Registered Users</div><div class="change up">↑ 5 new today</div></div></div>
+          <div class="glass stat-card"><div class="stat-icon teal"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg></div><div class="stat-info"><div class="value" id="stat-vendors">0</div><div class="label">Active Vendors</div><div class="change up">↑ 2 pending</div></div></div>
+          <div class="glass stat-card"><div class="stat-icon green"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-info"><div class="value" id="stat-revenue">₱0</div><div class="label">Revenue Today</div><div class="change up">↑ 18%</div></div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;">
+          <!-- Revenue Chart -->
+          <div class="glass" style="padding:24px;">
+            <div class="section-header"><h2>Revenue by Model</h2></div>
+            <div class="chart-bar-wrap" id="revenueChart"></div>
+          </div>
+          <!-- Quick Actions -->
+          <div class="glass" style="padding:24px;">
+            <div class="section-header"><h2>Quick Actions</h2></div>
+            <div class="quick-action-grid">
+              <div class="glass quick-action" onclick="showAdminSection('vendors')"><div class="qa-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="qa-label">Approve Vendors</div></div>
+              <div class="glass quick-action" onclick="broadcastNotif()"><div class="qa-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div><div class="qa-label">Broadcast Alert</div></div>
+              <div class="glass quick-action" onclick="showAdminSection('zones')"><div class="qa-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="qa-label">Manage Drop Zones</div></div>
+              <div class="glass quick-action" onclick="exportData()"><div class="qa-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div class="qa-label">Export Report</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders Preview -->
+        <div class="glass" style="padding:20px;">
+          <div class="section-header"><h2>Recent Orders</h2><button class="btn btn-ghost btn-sm" onclick="showAdminSection('orders')">View All</button></div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="recentOrdersTable">
+              <thead><tr><th>Order ID</th><th>Student</th><th>Vendor</th><th>Amount</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="recentOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── USERS ── -->
+      <section id="admin-users" style="display:none;">
+        <div class="section-header">
+          <h2><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> User Management</h2>
+          <button class="btn btn-primary btn-sm" onclick="openInviteModal()">+ Invite User</button>
+        </div>
+        <div class="glass" style="padding:16px;margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;">
+          <input class="form-control" style="max-width:260px;" placeholder="Search users…" id="userSearch" oninput="filterUsers()" />
+          <select class="form-control" style="max-width:160px;" id="userRoleFilter" onchange="filterUsers()">
+            <option value="">All Roles</option>
+            <option value="student">Students</option>
+            <option value="vendor">Vendors</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+        <div class="glass" style="padding:20px;overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Password</th><th>Role</th><th>Joined</th><th>Orders</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── VENDORS ── -->
+      <section id="admin-vendors" style="display:none;">
+        <div class="section-header">
+          <h2><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg> Vendor Management</h2>
+          <button class="btn btn-primary btn-sm" onclick="openAddVendorModal()">+ Add Vendor</button>
+        </div>
+        <div class="glass" style="padding:20px;overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Vendor</th><th>Type</th><th>Status</th><th>Rating</th><th>Today's Orders</th><th>Commission</th><th>Actions</th></tr></thead>
+            <tbody id="vendorsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── ALL ORDERS ── -->
+      <section id="admin-orders" style="display:none;">
+        <div class="section-header">
+          <h2><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> All Orders</h2>
+          <div style="display:flex;gap:10px;">
+            <select class="form-control" style="width:160px;" id="orderStatusFilter" onchange="filterAllOrders()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="preparing">Preparing</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="glass" style="padding:20px;overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Order ID</th><th>Student</th><th>Vendor</th><th>Items</th><th>Amount</th><th>Drop Zone</th><th>Status</th><th>Time</th><th>Manage</th></tr></thead>
+            <tbody id="allOrdersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── REVENUE ── -->
+      <section id="admin-revenue" style="display:none;">
+        <div class="stats-grid">
+          <div class="glass stat-card"><div class="stat-icon green"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-info"><div class="value">₱12,450</div><div class="label">Total Revenue (Month)</div></div></div>
+          <div class="glass stat-card"><div class="stat-icon orange"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="stat-info"><div class="value">₱4,200</div><div class="label">Mess Commission</div></div></div>
+          <div class="glass stat-card"><div class="stat-icon purple"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="stat-info"><div class="value">₱3,960</div><div class="label">Pro Pass Subs</div></div></div>
+          <div class="glass stat-card"><div class="stat-icon teal"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="stat-info"><div class="value">₱4,290</div><div class="label">Featured Placement</div></div></div>
+        </div>
+        <div class="glass" style="padding:24px;">
+          <h3 style="margin-bottom:16px;">Revenue Stream Breakdown</h3>
+          <div class="chart-bar-wrap" id="revBreakdownChart"></div>
+        </div>
+      </section>
+
+      <!-- ── DROP ZONES ── -->
+      <section id="admin-zones" style="display:none;">
+        <div class="section-header"><h2><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Drop Zones</h2><button class="btn btn-primary btn-sm" onclick="showToast('New drop zone added!','📍')">+ Add Zone</button></div>
+        <div class="card-grid" id="zonesGrid"></div>
+      </section>
+
+      <!-- ── PROFILE ── -->
+      <section id="admin-profile" style="display:none;">
+        <div class="glass" style="padding:32px;margin-bottom:24px;display:flex;align-items:center;gap:24px;background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(6,182,212,.08));border:1px solid rgba(124,58,237,.2);">
+          <div id="profileAvatarBig" style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff;font-weight:800;box-shadow:var(--accent-glow);">A</div>
+          <div>
+            <h2 id="pageAdminName" style="margin-bottom:8px;font-size:2rem;">Admin Name</h2>
+            <div style="display:flex;gap:12px;margin-bottom:12px;">
+              <span class="badge badge-purple">🛡️ System Administrator</span>
+              <span class="badge badge-green">🟢 Online</span>
+            </div>
+            <p style="color:var(--text-muted);font-size:.9rem;margin:0;" id="pageAdminEmail">admin@uv.edu</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── NOTIFICATIONS ── -->
+      <section id="admin-notifications" style="display:none;">
+        <div class="glass" style="padding:28px;max-width:600px;">
+          <h3 style="margin-bottom:20px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> Broadcast Notification</h3>
+          <div class="form-group">
+            <label>Target Audience</label>
+            <select class="form-control">
+              <option>All Students</option><option>All Vendors</option><option>Pro Pass Holders</option><option>Specific Dorm</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input class="form-control" placeholder="e.g. Exam Week Delivery Extended!" />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea class="form-control" rows="4" placeholder="Write your message…" style="resize:vertical;"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Notification broadcasted to all users!','📢')">📢 Send Broadcast</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Invite User Modal -->
+  <div class="modal-overlay" id="inviteUserModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('inviteUserModal')">✕</button>
+      <h3 style="margin-bottom:20px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Invite New User</h3>
+      <div class="form-group"><label>Full Name</label><input class="form-control" id="invName" placeholder="e.g. Maria Clara" /></div>
+      <div class="form-group"><label>Email Address</label><input class="form-control" id="invEmail" type="email" placeholder="student@univ.edu" /></div>
+      <div class="form-group"><label>Assign Role</label>
+        <select class="form-control" id="invRole">
+          <option value="student">Student</option>
+          <option value="vendor">Vendor</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="handleInviteUser()">Send Invitation</button>
+        <button class="btn btn-secondary" onclick="closeModal('inviteUserModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Vendor Modal -->
+  <div class="modal-overlay" id="addVendorModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('addVendorModal')">✕</button>
+      <h3 style="margin-bottom:20px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg> Add New Vendor</h3>
+      <div class="form-group"><label>Vendor / Shop Name</label><input class="form-control" id="avName" placeholder="e.g. Raj's Home Mess" /></div>
+      <div class="form-group"><label>Type</label>
+        <select class="form-control" id="avType">
+          <option>Home Mess / Tiffin</option><option>Campus Cafe</option><option>Food Truck</option><option>Restaurant</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Contact Email</label><input class="form-control" id="avEmail" type="email" placeholder="vendor@email.com" /></div>
+      <div class="form-group"><label>Commission Rate (%)</label><input class="form-control" id="avComm" type="number" placeholder="12" min="5" max="30" /></div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="handleAddVendor()">Add Vendor</button>
+        <button class="btn btn-secondary" onclick="closeModal('addVendorModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="modal-overlay" id="editUserModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('editUserModal')">✕</button>
+      <h3 style="margin-bottom:20px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Edit User</h3>
+      <input type="hidden" id="euOriginalEmail">
+      <div class="form-group"><label>Full Name</label><input class="form-control" id="euName" /></div>
+      <div class="form-group"><label>Email Address</label><input class="form-control" id="euEmail" /></div>
+      <div class="form-group"><label>Role</label>
+        <select class="form-control" id="euRole">
+          <option value="student">Student</option>
+          <option value="vendor">Vendor</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="handleSaveUser()">Save Changes</button>
+        <button class="btn btn-secondary" onclick="closeModal('editUserModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Vendor Modal -->
+  <div class="modal-overlay" id="editVendorModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('editVendorModal')">✕</button>
+      <h3 style="margin-bottom:20px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg> Edit Vendor</h3>
+      <input type="hidden" id="evOriginalName">
+      <div class="form-group"><label>Vendor Name</label><input class="form-control" id="evName" /></div>
+      <div class="form-group"><label>Type</label><input class="form-control" id="evType" /></div>
+      <div class="form-group"><label>Status</label>
+        <select class="form-control" id="evStatus">
+          <option value="open">Open</option>
+          <option value="closed">Closed</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Commission (%)</label><input class="form-control" id="evComm" type="number" /></div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="handleSaveVendor()">Save Changes</button>
+        <button class="btn btn-secondary" onclick="closeModal('editVendorModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
